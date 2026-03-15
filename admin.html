@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - R2G Classes</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; background-color: #f4f4f4; }
+        h1 { color: #333; }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+        
+        th { background-color: #007bff; color: white; }
+        tr:hover { background-color: #f5f5f5; }
+        
+        .refresh-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            cursor: pointer;
+            margin-bottom: 15px;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🎓 Student Enrollments</h1>
+    <button class="refresh-btn" onclick="loadStudents()">🔄 Refresh List</button>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Full Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Course</th>
+            </tr>
+        </thead>
+        <tbody id="studentTableBody">
+            </tbody>
+    </table>
+
+    <script>
+        async function loadStudents() {
+            try {
+                // 1. Ask the server for data
+                const response = await fetch('http://localhost:3000/get-students');
+                const students = await response.json();
+
+                const tableBody = document.getElementById('studentTableBody');
+                tableBody.innerHTML = ""; // Clear list before adding new ones
+
+                // 2. Loop through every student and add to table
+                students.forEach(student => {
+                    const row = `
+                        <tr>
+                            <td>${student.date || '-'}</td>
+                            <td>${student.fullName}</td>
+                            <td>${student.email}</td>
+                            <td>${student.phone}</td>
+                            <td>${student.course || 'Not Selected'}</td>
+                        </tr>
+                    `;
+                    tableBody.innerHTML += row;
+                });
+
+            } catch (error) {
+                console.error("Error loading students:", error);
+                alert("Could not load data. Is the server running?");
+            }
+        }
+
+        // Load data automatically when page opens
+        loadStudents();
+    </script>
+
+</body>
+</html>
